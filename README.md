@@ -17,7 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | s
 指定版本或安装目录：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.0
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.1
 curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --prefix "$HOME/.local"
 ```
 
@@ -39,13 +39,16 @@ go build -o tail-f .
 
 ## 用法
 
-把通配符加引号，避免 shell 先把它展开：
+可以不加引号。shell 展开出的多个文件名会被还原成一个模式，文件名里相同的数字段会放宽，之后新建的滚动文件仍会被跟上：
 
 ```bash
+tail-f success_*.log
 tail-f 'success_*.log'
-tail-f -n 50 -i 5s '/var/log/app/success_*.log'
+tail-f -n 50 -i 5s /var/log/app/success_*.log
 tail-f -from-start 'logs/*.log'
 ```
+
+当前目录里只有一个文件匹配时，shell 只会传入这一个文件名。这时请给模式加引号，下一个新文件才能自动接上。
 
 按 `Ctrl-C` 结束。
 
@@ -107,7 +110,7 @@ The script downloads the matching binary, verifies its SHA-256 checksum, and ins
 Choose a version or directory:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.0
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.1
 curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --prefix "$HOME/.local"
 ```
 
@@ -129,13 +132,16 @@ go build -o tail-f .
 
 ## Usage
 
-Quote the pattern so the shell does not expand it:
+Quotes are optional. When the shell expands a glob into several filenames, tail-f folds them back into one pattern and widens the shared numeric portion, so a later rotated file is still followed:
 
 ```bash
+tail-f success_*.log
 tail-f 'success_*.log'
-tail-f -n 50 -i 5s '/var/log/app/success_*.log'
+tail-f -n 50 -i 5s /var/log/app/success_*.log
 tail-f -from-start 'logs/*.log'
 ```
+
+If only one file matches, the shell passes that single name. Quote the pattern in that case so the next new file is picked up.
 
 Stop with `Ctrl-C`.
 

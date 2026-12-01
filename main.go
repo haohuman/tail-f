@@ -14,16 +14,19 @@ import (
 )
 
 // version is replaced with the release tag in published binaries.
-var version = "0.1.0"
+var version = "0.1.1"
 
 const usageText = `tail-f — follow the newest file matching a pattern
 
 Usage:
   tail-f [options] <pattern>
+  tail-f [options] <file>...
 
 tail-f watches files matched by a glob and prints new lines from whichever
 file was modified most recently. When a newer match appears, it switches to
-that file. Quote the pattern so the shell does not expand it first.
+that file. An unquoted glob may be expanded by the shell into filenames;
+those names are turned back into one pattern. Quote the pattern when only
+one file currently matches, so later files are still included.
 
 Options:
   -n, -lines N        lines to print from the end when switching (default 0)
@@ -34,7 +37,8 @@ Options:
 
 Examples:
   tail-f 'success_*.log'
-  tail-f -n 50 -i 5s '/var/log/app/success_*.log'
+  tail-f success_*.log
+  tail-f -n 50 -i 5s /var/log/app/success_*.log
   tail-f -from-start 'logs/*.log'
 `
 
@@ -51,6 +55,9 @@ func main() {
 	if opt.Version {
 		fmt.Printf("tail-f %s\n", version)
 		os.Exit(0)
+	}
+	if opt.Inferred && !opt.Quiet {
+		fmt.Fprintf(os.Stderr, "using pattern %s\n", opt.Pattern)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -88,8 +95,8 @@ func parseArgs(args []string) (Options, error) {
 	if showVersion {
 		return Options{Version: true}, nil
 	}
-	if fs.NArg() != 1 {
-		return Options{}, errors.New("exactly one pattern is required")
+	if fs.NArg() == 0 {
+		return Options{}, errors.New("a pattern or file list is required")
 	}
 	if lines < 0 {
 		return Options{}, errors.New("-n must be zero or positive")
@@ -100,7 +107,10 @@ func parseArgs(args []string) (Options, error) {
 	if interval <= 0 {
 		return Options{}, errors.New("-i must be positive")
 	}
-	pattern := fs.Arg(0)
+	pattern, inferred, err := patternFromNames(fs.Args())
+	if err != nil {
+		return Options{}, err
+	}
 	if _, err := filepath.Glob(pattern); err != nil {
 		return Options{}, fmt.Errorf("pattern: %w", err)
 	}
@@ -110,5 +120,6 @@ func parseArgs(args []string) (Options, error) {
 		Lines:     lines,
 		FromStart: fromStart,
 		Quiet:     quiet,
+		Inferred:  inferred,
 	}, nil
 }

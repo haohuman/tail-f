@@ -44,4 +44,12 @@ func TestParseArgs(t *testing.T) {
 	if _, err := parseArgs([]string{"["}); err == nil {
 		t.Fatal("expected a bad glob to fail")
 	}
+
+	opt, err = parseArgs([]string{"success_202612011709.log", "success_202612011710.log"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opt.Pattern != "success_*.log" || !opt.Inferred {
+		t.Fatalf("expanded names: %+v", opt)
+	}
 }

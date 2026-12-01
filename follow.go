@@ -22,6 +22,7 @@ type Options struct {
 	FromStart    bool
 	Quiet        bool
 	Version      bool
+	Inferred     bool
 	Stdout       io.Writer
 	Stderr       io.Writer
 }
