@@ -12,4 +12,5 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
+      - run: sh -n install.sh
       - run: go test ./...

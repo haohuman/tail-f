@@ -8,13 +8,26 @@
 
 ## 安装
 
-需要 Go 1.21 或更高版本。
+macOS 和 Linux（amd64、arm64）用这一条命令即可。脚本会下载对应的预编译文件，核对 SHA-256，然后安装到 `/usr/local/bin`。这个目录不可写时，安装到 `~/.local/bin`。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh
+```
+
+指定版本或安装目录：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.0
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --prefix "$HOME/.local"
+```
+
+已经安装 Go 1.21 或更高版本时，也可以：
 
 ```bash
 go install github.com/haohuman/tail-f@latest
 ```
 
-`tail-f` 会装到 `$(go env GOPATH)/bin`。把这个目录加进 `PATH` 之后即可直接运行。
+`go install` 会装到 `$(go env GOPATH)/bin`。把这个目录加进 `PATH` 之后即可直接运行。
 
 从源码构建：
 
@@ -83,7 +96,22 @@ This is for logs rotated by name, such as `success_202612011704.log`.
 
 ## Install
 
-Go 1.21 or newer:
+On macOS and Linux (amd64 and arm64):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh
+```
+
+The script downloads the matching binary, verifies its SHA-256 checksum, and installs it to `/usr/local/bin` when that directory is writable. Otherwise it installs to `~/.local/bin`.
+
+Choose a version or directory:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --version v0.1.0
+curl -fsSL https://raw.githubusercontent.com/haohuman/tail-f/main/install.sh | sh -s -- --prefix "$HOME/.local"
+```
+
+With Go 1.21 or newer:
 
 ```bash
 go install github.com/haohuman/tail-f@latest

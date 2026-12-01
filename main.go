@@ -13,7 +13,8 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+// version is replaced with the release tag in published binaries.
+var version = "0.1.0"
 
 const usageText = `tail-f — follow the newest file matching a pattern
 
