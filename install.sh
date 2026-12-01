@@ -99,7 +99,7 @@ cleanup() { rm -rf "$workdir"; }
 trap cleanup EXIT INT TERM
 
 echo "Downloading ${archive}" >&2
-curl -fL --retry 3 -o "${workdir}/${archive}" "${base}/${archive}"
+curl -fsSL --retry 3 -o "${workdir}/${archive}" "${base}/${archive}"
 curl -fsSL --retry 3 -o "${workdir}/checksums.txt" "${base}/checksums.txt"
 
 want=$(awk -v file="$archive" '$2 == file { print $1; exit }' "${workdir}/checksums.txt")
