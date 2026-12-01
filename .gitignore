@@ -1,0 +1,6 @@
+/tail-f
+*.exe
+*.test
+*.out
+/dist/
+.DS_Store
